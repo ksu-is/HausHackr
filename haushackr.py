@@ -36,3 +36,68 @@ def monthly_housing_cost(price, down_pct, rate, years, tax_rate, insurance_yearl
     }
     costs["Total"] = sum(costs.values())
     return costs
+
+
+def get_number(prompt, minimum=0, maximum=None):
+    """Keep asking until the user types a valid number in range."""
+    while True:
+        answer = input(prompt).replace("$", "").replace(",", "").replace("%", "").strip()
+        try:
+            value = float(answer)
+        except ValueError:
+            print("  Please enter a number (example: 325000).")
+            continue
+        if value < minimum or (maximum is not None and value > maximum):
+            print(f"  Please enter a number between {minimum} and {maximum}.")
+            continue
+        return value
+
+
+def get_yes_no(prompt):
+    """Return True for yes, False for no."""
+    while True:
+        answer = input(prompt).strip().lower()
+        if answer in ("y", "yes"):
+            return True
+        if answer in ("n", "no"):
+            return False
+        print("  Please type y or n.")
+
+
+def get_loan_terms():
+    """Ask for the loan settings shared by every property."""
+    print("\n--- Loan Terms ---")
+    fha = get_yes_no("Using an FHA loan? (y/n): ")
+    down_pct = get_number("Down payment % (FHA minimum is 3.5): ", 0, 100)
+    rate = get_number("Interest rate % (example: 6.5): ", 0, 25)
+    years = int(get_number("Loan length in years (15 or 30): ", 1, 40))
+    return {"fha": fha, "down_pct": down_pct, "rate": rate, "years": years}
+
+
+def get_property():
+    """Ask for the details of one duplex."""
+    print("\n--- Property Details ---")
+    return {
+        "address": input("Address or nickname: ").strip() or "Unnamed property",
+        "price": get_number("Purchase price: $", 1),
+        "rent_a": get_number("Monthly rent for Unit A (the one you rent out): $"),
+        "rent_b": get_number("Monthly rent for Unit B (the one you live in): $"),
+        "tax_rate": get_number("Property tax rate % (example: 1.1): ", 0, 10),
+        "insurance": get_number("Yearly insurance cost: $"),
+    }
+
+
+def main():
+    print("Welcome to DuplexIQ: A House-Hacking Deal Analyzer")
+    terms = get_loan_terms()
+    prop = get_property()
+    costs = monthly_housing_cost(prop["price"], terms["down_pct"], terms["rate"],
+                                 terms["years"], prop["tax_rate"], prop["insurance"], terms["fha"])
+    print(f"\n===== DuplexIQ Report: {prop['address']} =====")
+    print("Monthly payment breakdown:")
+    for item, amount in costs.items():
+        print(f"  {item:<24} ${amount:>10,.2f}")
+
+
+if __name__ == "__main__":
+    main()
