@@ -2,8 +2,14 @@
 
 ## Sprint 1 (2 Weeks)
 - [x] Fork crankstorn/real-estate-analysis into ksu-is and add it to the HausHackr team (Christian)
-- [ ] Clone the repo with GitHub Desktop and get it running locally (Christian)
-- [ ] Review the original code and list which parts can be reused (Christian)
-- [ ] Write a mortgage payment function and test it against an online calculator (Christian)
-- [ ] Write a monthly cash flow function using sample duplex data (Christian)
+- [x] Clone the repo with GitHub Desktop and get it running locally (Christian)
+- [x] Review the original code and list which parts can be reused (Christian)
+- [] Write a mortgage payment function and test it against an online calculator (Christian)
 
+Sprint 2 (Weeks 3-4)
+- [] Write mortgage payment function with FHA mortgage insurance (Christian)
+- [] Add input validation so bad entries don't crash the program (Christian)
+- [] Add house-hacking cash flow (live in one unit vs rent both) (Christian)
+- [ ] Add cash-on-cash return, cap rate, and 1% rule (Christian)
+- [ ] Build amortization schedule and save it to CSV (Christian)
+- [ ] Compare multiple listings from a CSV file (Christian)
