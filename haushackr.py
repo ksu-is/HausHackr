@@ -3,7 +3,9 @@
 # ---------------- change these to match your market ----------------
 FHA_UPFRONT_MIP = 0.0175   # FHA upfront mortgage insurance: 1.75% of the loan, added to the loan
 FHA_ANNUAL_MIP = 0.0055    # FHA annual mortgage insurance: 0.55% of the loan per year, paid monthly
-
+VACANCY_RATE = 0.05        # set aside 5% of rent for months the unit sits empty
+REPAIRS_RATE = 0.05        # set aside 5% of rent for small repairs
+CAPEX_RATE = 0.05          # set aside 5% of rent for big repairs and replacements (roof, HVAC, etc.)
 
 
 
@@ -36,7 +38,7 @@ def monthly_housing_cost(price, down_pct, rate, years, tax_rate, insurance_yearl
     }
     costs["Total"] = sum(costs.values())
     return costs
-
+#---------------------------------------------------------------
 
 def get_number(prompt, minimum=0, maximum=None):
     """Keep asking until the user types a valid number in range."""
@@ -86,14 +88,44 @@ def get_property():
         "insurance": get_number("Yearly insurance cost: $"),
     }
 
+def reserves(rent):
+    """Money to set aside each month for vacancy, repairs and big fixes."""
+    return rent * (VACANCY_RATE + REPAIRS_RATE + CAPEX_RATE)
 
-def main():
-    print("Welcome to DuplexIQ: A House-Hacking Deal Analyzer")
-    terms = get_loan_terms()
-    prop = get_property()
+
+def house_hack_cash_flow(prop, terms):
+    """Compare living there (renting one unit) vs. moving out (renting both)."""
     costs = monthly_housing_cost(prop["price"], terms["down_pct"], terms["rate"],
                                  terms["years"], prop["tax_rate"], prop["insurance"], terms["fha"])
+    # living in unit b: your tenant's rent offsets your payment
+    cost_to_live = costs["Total"] + reserves(prop["rent_a"]) - prop["rent_a"]
+    # if you move out later/both units are rented
+    total_rent = prop["rent_a"] + prop["rent_b"]
+    rental_cash_flow = total_rent - costs["Total"] - reserves(total_rent)
+    return costs, cost_to_live, rental_cash_flow
+
+
+def analyze_one():
+    terms = get_loan_terms()
+    prop = get_property()
+    costs, cost_to_live, rental_cf = house_hack_cash_flow(prop, terms)
+
     print(f"\n===== DuplexIQ Report: {prop['address']} =====")
+    print("Monthly payment breakdown:")
+    for item, amount in costs.items():
+        print(f"  {item:<24} ${amount:>10,.2f}")
+
+    print(f"\nWhile you live there, your cost each month: ${cost_to_live:,.2f}")
+    if cost_to_live <= 0:
+        print("  Your tenant covers the whole payment. You live for free!")
+    print(f"If you move out and rent both units:        ${rental_cf:,.2f} per month")
+
+def main():
+    print("Welcome to HausHackr! This tool will help you calculate the monthly housing costs for a duplex.")
+    terms = get_loan_terms()
+    prop = get_property()
+    costs = monthly_housing_cost(prop["price"], terms["down_pct"], terms["rate"], terms["years"], prop["tax_rate"], prop["insurance"], terms["fha"])
+    print(f"\n===== HausHackr Report: {prop['address']} =====")
     print("Monthly payment breakdown:")
     for item, amount in costs.items():
         print(f"  {item:<24} ${amount:>10,.2f}")
