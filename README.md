@@ -1,5 +1,5 @@
 # HausHackr: A Real-Estate Deal Analyzer
-![HausHackr](/markdown/HausHackr_Slide.pptx)
+![HausHackr](markdown/Screenshot 2026-11-10 145250.png)
 HausHackr is a Python tool that helps first-time buyers figure out if a duplex is a good house-hacking deal (live in one unit, rent out the other).
 
 ## What It Does
