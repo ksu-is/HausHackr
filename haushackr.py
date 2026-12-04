@@ -104,12 +104,27 @@ def house_hack_cash_flow(prop, terms):
     rental_cash_flow = total_rent - costs["Total"] - reserves(total_rent)
     return costs, cost_to_live, rental_cash_flow
 
+def investment_metrics(prop, terms, rental_cash_flow, closing_costs=0):
+    """Cash-on-cash return, cap rate, and the 1% rule (all based on renting both units)."""
+    total_rent = prop["rent_a"] + prop["rent_b"]
+    cash_invested = prop["price"] * terms["down_pct"] / 100 + closing_costs
 
+    yearly_expenses = (prop["price"] * prop["tax_rate"] / 100 + prop["insurance"]
+                       + reserves(total_rent) * 12)
+    noi = total_rent * 12 - yearly_expenses
+
+    return {
+        "Cash-on-Cash Return %": rental_cash_flow * 12 / cash_invested * 100 if cash_invested else 0,
+        "Cap Rate %": noi / prop["price"] * 100,
+        "Passes 1% Rule": total_rent >= prop["price"] * 0.01,
+    }
+
+    
 def analyze_one():
     terms = get_loan_terms()
     prop = get_property()
     costs, cost_to_live, rental_cf = house_hack_cash_flow(prop, terms)
-
+    metrics = investment_metrics(prop, terms, rental_cf)
     print(f"\n===== HausHackr Report: {prop['address']} =====")
     print("Monthly payment breakdown:")
     for item, amount in costs.items():
@@ -119,6 +134,10 @@ def analyze_one():
     if cost_to_live <= 0:
         print("  Your tenant covers the whole payment. You live for free!")
     print(f"If you move out and rent both units:        ${rental_cf:,.2f} per month")
+    print("\nInvestment numbers (renting both units):")
+    print(f"  Cash-on-cash return: {metrics['Cash-on-Cash Return %']:.1f}%")
+    print(f"  Cap rate:            {metrics['Cap Rate %']:.1f}%")
+    print(f"  1% rule:             {'PASS' if metrics['Passes 1% Rule'] else 'FAIL'}")
 
 def main():
     print("Welcome to HausHackr! This tool will help you calculate the monthly housing costs for a duplex.")
