@@ -110,7 +110,7 @@ def analyze_one():
     prop = get_property()
     costs, cost_to_live, rental_cf = house_hack_cash_flow(prop, terms)
 
-    print(f"\n===== DuplexIQ Report: {prop['address']} =====")
+    print(f"\n===== HausHackr Report: {prop['address']} =====")
     print("Monthly payment breakdown:")
     for item, amount in costs.items():
         print(f"  {item:<24} ${amount:>10,.2f}")
@@ -122,14 +122,7 @@ def analyze_one():
 
 def main():
     print("Welcome to HausHackr! This tool will help you calculate the monthly housing costs for a duplex.")
-    terms = get_loan_terms()
-    prop = get_property()
-    costs = monthly_housing_cost(prop["price"], terms["down_pct"], terms["rate"], terms["years"], prop["tax_rate"], prop["insurance"], terms["fha"])
-    print(f"\n===== HausHackr Report: {prop['address']} =====")
-    print("Monthly payment breakdown:")
-    for item, amount in costs.items():
-        print(f"  {item:<24} ${amount:>10,.2f}")
-
+    analyze_one()
 
 if __name__ == "__main__":
     main()
