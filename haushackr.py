@@ -180,7 +180,62 @@ def analyze_one():
     schedule = amortization_schedule(prop, terms)
     print_yearly_summary(schedule, every=5)
     save_schedule(schedule)
-    
+
+
+def load_listings(filename):
+    listings = []
+    with open(filename, newline="") as file:
+        for row in csv.DictReader(file):
+            listings.append({
+                "address": row["address"],
+                "price": float(row["price"]),
+                "rent_a": float(row["rent_unit_a"]),
+                "rent_b": float(row["rent_unit_b"]),
+                "tax_rate": float(row["tax_rate"]),
+                "insurance": float(row["insurance_yearly"]),
+            })
+    return listings
+
+
+def compare_listings():
+    filename = input("Listings file name (press Enter for listings.csv): ").strip() or "listings.csv"
+    try:
+        listings = load_listings(filename)
+    except FileNotFoundError:
+        print(f"Could not find {filename}. Make sure it is in the same folder as this program.")
+        return
+    except (KeyError, ValueError):
+        print("That file is missing a column or has a bad number. Check the headers and values.")
+        return
+
+    terms = get_loan_terms()
+    results = []
+    for prop in listings:
+        costs, cost_to_live, rental_cf = house_hack_cash_flow(prop, terms)
+        metrics = investment_metrics(prop, terms, rental_cf)
+        results.append({
+            "Address": prop["address"],
+            "Price": prop["price"],
+            "Cost to Live": round(cost_to_live, 2),
+            "Rental Cash Flow": round(rental_cf, 2),
+            "Cash-on-Cash %": round(metrics["Cash-on-Cash Return %"], 1),
+            "1% Rule": "PASS" if metrics["Passes 1% Rule"] else "FAIL",
+        })
+
+    results.sort(key=lambda r: r["Cost to Live"])   # cheapest to live in comes first
+    print(f"\n{'Rank':<5}{'Address':<24}{'Price':>11}{'Cost to Live':>14}{'Rental CF':>12}{'CoC %':>8}{'1%':>6}")
+    for rank, r in enumerate(results, start=1):
+        print(f"{rank:<5}{r['Address'][:23]:<24} ${r['Price']:>10,.0f} ${r['Cost to Live']:>12,.0f}"
+              f" ${r['Rental Cash Flow']:>10,.0f}{r['Cash-on-Cash %']:>8}{r['1% Rule']:>6}")
+
+    with open("comparison_report.csv", "w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=results[0].keys())
+        writer.writeheader()
+        writer.writerows(results)
+    print("\nRanking saved to comparison_report.csv")
+
+
+# ---------------- MAIN MENU ----------------
 def main():
     print("Welcome to HausHackr! This tool will help you calculate the monthly housing costs for a duplex.")
     while True:
