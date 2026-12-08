@@ -1,4 +1,4 @@
-
+import csv
 
 # ---------------- change these to match your market ----------------
 FHA_UPFRONT_MIP = 0.0175   # FHA upfront mortgage insurance: 1.75% of the loan, added to the loan
@@ -119,6 +119,44 @@ def investment_metrics(prop, terms, rental_cash_flow, closing_costs=0):
         "Passes 1% Rule": total_rent >= prop["price"] * 0.01,
     }
 
+#--------------amortization schedule ------------------
+def amortization_schedule(prop, terms):
+    """Month-by-month table showing how the loan balance drops and equity grows."""
+    balance = loan_amount(prop["price"], terms["down_pct"], terms["fha"])
+    payment = monthly_principal_interest(balance, terms["rate"], terms["years"])
+    monthly_rate = terms["rate"] / 100 / 12
+    schedule = []
+    for month in range(1, terms["years"] * 12 + 1):
+        interest = balance * monthly_rate
+        principal = payment - interest
+        balance = max(balance - principal, 0)
+        schedule.append({
+            "Month": month,
+            "Payment": round(payment, 2),
+            "Interest": round(interest, 2),
+            "Principal": round(principal, 2),
+            "Balance": round(balance, 2),
+            "Equity": round(prop["price"] - balance, 2),   # assumes no appreciation
+        })
+    return schedule
+
+
+def save_schedule(schedule, filename="amortization.csv"):
+    """Write the schedule to a CSV file you can open in Excel."""
+    with open(filename, "w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=schedule[0].keys())
+        writer.writeheader()
+        writer.writerows(schedule)
+    print(f"\nFull schedule saved to {filename}")
+
+
+def print_yearly_summary(schedule, every=5):
+    """Show balance and equity every few years instead of all 360 months."""
+    print(f"\n{'Year':>4} {'Loan Balance':>14} {'Equity':>12}")
+    for row in schedule:
+        if row["Month"] % (12 * every) == 0:
+            print(f"{row['Month'] // 12:>4} ${row['Balance']:>13,.0f} ${row['Equity']:>11,.0f}")
+# --------------------------------
     
 def analyze_one():
     terms = get_loan_terms()
@@ -139,6 +177,10 @@ def analyze_one():
     print(f"  Cap rate:            {metrics['Cap Rate %']:.1f}%")
     print(f"  1% rule:             {'PASS' if metrics['Passes 1% Rule'] else 'FAIL'}")
 
+    schedule = amortization_schedule(prop, terms)
+    print_yearly_summary(schedule, every=5)
+    save_schedule(schedule)
+    
 def main():
     print("Welcome to HausHackr! This tool will help you calculate the monthly housing costs for a duplex.")
     analyze_one()
