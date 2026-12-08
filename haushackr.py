@@ -183,7 +183,20 @@ def analyze_one():
     
 def main():
     print("Welcome to HausHackr! This tool will help you calculate the monthly housing costs for a duplex.")
-    analyze_one()
+    while True:
+        print("\n1. Analyze one duplex")
+        print("2. Compare listings from a CSV file")
+        print("3. Quit")
+        choice = input("Choose 1, 2, or 3: ").strip()
+        if choice == "1":
+            analyze_one()
+        elif choice == "2":
+            compare_listings()
+        elif choice == "3":
+            print("Good luck house hacking!")
+            break
+        else:
+            print("Please choose 1, 2, or 3.")
 
 if __name__ == "__main__":
     main()
